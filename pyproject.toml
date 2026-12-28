@@ -1,0 +1,17 @@
+[project]
+name = "seertrace"
+version = "0.1.0"
+description = "Offline battle evidence for Seer simulator calibration"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["."]
+
+[tool.setuptools]
+packages = ["seertrace"]
+
+[tool.setuptools.package-data]
+seertrace = ["desktop.ps1", "rehearse.mjs"]

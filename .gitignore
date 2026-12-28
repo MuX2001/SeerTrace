@@ -1,0 +1,7 @@
+# Local account credentials and per-machine overrides
+.env*
+!/.env.example
+duel-profile.json
+
+# Optional external reference trees and their source archives
+/refs/

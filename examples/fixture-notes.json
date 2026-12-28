@@ -1,0 +1,22 @@
+{
+  "schema": "seertrace.notes/v1",
+  "origin": "fixture",
+  "match_id": "illustrative-only",
+  "perspective": "player",
+  "region": null, "client_version": null, "played_at": null, "mode": null,
+  "split": "development",
+  "turns": [
+    {
+      "turn": 1,
+      "order": "reported",
+      "events": [
+        {"second": 0, "kind": "snapshot", "basis": "reported", "side": "player", "data": {"phase": "opening", "pet_id": 101, "hp": 600, "pp": {"11": 5}}},
+        {"second": 1, "kind": "intent", "basis": "reported", "side": "player", "data": {"action_type": "skill", "skill_id": 11}},
+        {"second": 2, "kind": "action", "basis": "reported", "side": "player", "data": {"action_type": "skill", "skill_id": 11}},
+        {"second": 3, "kind": "hit", "basis": "reported", "side": "enemy", "data": {"action_index": 0, "damage": 0}},
+        {"second": 4, "kind": "snapshot", "basis": "reported", "side": "enemy", "data": {"phase": "turn_end", "hp": 440, "stages": {"atk": 0}, "statuses": []}},
+        {"second": 4, "kind": "snapshot", "basis": "inferred", "side": "enemy", "data": {"phase": "turn_end", "max_hp": 800}}
+      ]
+    }
+  ]
+}

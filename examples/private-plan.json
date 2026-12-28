@@ -1,0 +1,21 @@
+{
+  "schema": "seertrace.private-plan/v1",
+  "experiment": "Illustrative mirrored skill trial. Replace placeholder IDs and builds.",
+  "mode": "free-single",
+  "region": "example",
+  "client_version": "example",
+  "rules": [],
+  "first_host": "player",
+  "split": "development",
+  "repetitions": 4,
+  "sides": {
+    "player": {
+      "team": [{"pet_id": 101, "level": 100, "skills": [11, 12], "build": {"atk": 501, "spd": 300}}],
+      "script": [{"turn": 1, "choice": {"action_type": "skill", "skill_id": 11}}]
+    },
+    "enemy": {
+      "team": [{"pet_id": 102, "level": 100, "skills": [21, 22], "build": {"def": 420, "spd": 300}}],
+      "script": [{"turn": 1, "choice": {"action_type": "skill", "skill_id": 21}}]
+    }
+  }
+}
