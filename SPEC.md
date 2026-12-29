@@ -21,15 +21,11 @@ The optional [offline rehearsal](docs/probes.md) checks a private handoff agains
 
 ## Architecture
 
-```text
-headless history → listed replay parts    ┐
-official playback → downloaded fragments  ┤
-operator notes + optional plan and media  ├→ immutable source bytes → reader → validated view
-authorized local JSON + public transcripts┘                             │
-history listing → separate index                                       ├→ private review
-                                                                       ├→ calibration projection
-                                                                       └→ conditional analyses
-```
+[![SeerTrace architecture showing replay collection, offline reconstruction, two-account trials, and comparison of submitted actions with recorded outcomes](SeerTrace-Architecture.svg)](SeerTrace-Architecture.svg)
+
+The replay archive accepts files from account history and the local Unity cache. In a private trial, SeerTrace aligns both players’ logs with the matching replay by participant and turn. This lets reviewers compare submitted actions with recorded outcomes.
+
+Other readers accept operator notes with an optional plan and media, authorized JSON exports, and public transcripts. They use the same validation pipeline. History listings have their own index.
 
 [storage](seertrace/storage.py) uses SHA-256 of exact bytes, exclusive creation and checked reuse. [cache](seertrace/cache.py) groups replay parts, [collect](seertrace/collect.py) produces the dated run. [pipeline](seertrace/pipeline.py) dispatches independent readers. A reader receives bytes by role, never a simulator. It can be rerun from the archive. [model](seertrace/model.py) is the executable v1 contract. [calibration](seertrace/calibration.py) and [order](seertrace/order.py) consume observations without writing inferred values back.
 

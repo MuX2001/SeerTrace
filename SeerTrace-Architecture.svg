@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1800" height="944" viewBox="0 0 1800 944" role="img" aria-labelledby="fig-title fig-desc">
+<title id="fig-title">SeerTrace — Battle replay collection and headless trials</title>
+<desc id="fig-desc">Match history and local Unity playback supply replay files for offline reconstruction. In a private trial, both accounts log their inputs and server responses. Comparing these logs with the matching replay by player and turn separates submitted actions from recorded outcomes.</desc>
+<rect x="0" y="0" width="1800" height="944" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2" />
+<g id="headings" >
+<text x="40" y="60" font-family="Georgia, Times New Roman, serif" font-size="36" fill="#132338" font-weight="700" text-anchor="start" >(a)</text>
+<text x="105" y="60" font-family="Arial, Helvetica, Liberation Sans, sans-serif" font-size="36" fill="#132338" font-weight="700" text-anchor="start" >Replay acquisition</text>
+<path d="M40 82h777" stroke="#97B4D7" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<text x="894" y="60" font-family="Georgia, Times New Roman, serif" font-size="36" fill="#132338" font-weight="700" text-anchor="start" >(b)</text>
+<text x="959" y="60" font-family="Arial, Helvetica, Liberation Sans, sans-serif" font-size="36" fill="#132338" font-weight="700" text-anchor="start" >Offline reconstruction</text>
+<path d="M894 82h866" stroke="#8FBCB2" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<text x="40" y="485" font-family="Georgia, Times New Roman, serif" font-size="36" fill="#132338" font-weight="700" text-anchor="start" >(c)</text>
+<text x="105" y="485" font-family="Arial, Helvetica, Liberation Sans, sans-serif" font-size="36" fill="#132338" font-weight="700" text-anchor="start" >Headless trials</text>
+<path d="M40 507h474" stroke="#B0A3D4" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<text x="894" y="485" font-family="Georgia, Times New Roman, serif" font-size="36" fill="#132338" font-weight="700" text-anchor="start" >(d)</text>
+<text x="959" y="485" font-family="Arial, Helvetica, Liberation Sans, sans-serif" font-size="36" fill="#132338" font-weight="700" text-anchor="start" >Mechanics checks</text>
+<path d="M894 507h471" stroke="#8FBCB2" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<g id="acquisition" >
+<rect x="40" y="113" width="324" height="115" rx="13" fill="#F7FAFF" stroke="#789DCA" stroke-width="2.5" />
+<text x="202" y="161" font-family="Arial, Helvetica, Liberation Sans, sans-serif" font-size="31" fill="#234F91" font-weight="700" text-anchor="middle" >Match history</text>
+<text x="202" y="202" font-family="Arial, Helvetica, Liberation Sans, sans-serif" font-size="27" fill="#485C73" font-weight="400" text-anchor="middle" >Headless download</text>
+<rect x="40" y="252" width="324" height="115" rx="13" fill="#F7FAFF" stroke="#789DCA" stroke-width="2.5" />
+<text x="202" y="300" font-family="Arial, Helvetica, Liberation Sans, sans-serif" font-size="31" fill="#234F91" font-weight="700" text-anchor="middle" >Unity cache</text>
+<text x="202" y="341" font-family="Arial, Helvetica, Liberation Sans, sans-serif" font-size="27" fill="#485C73" font-weight="400" text-anchor="middle" >Local replay files</text>
+<path d="M364 171H398V309H364" stroke="#234F91" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<g  transform="translate(398 240) rotate(0)">
+<path d="M0 0H26" stroke="#234F91" stroke-width="3.5" fill="none" />
+<path d="M24 -8.4 L39 0 L24 8.4Z" stroke="none" stroke-width="2" fill="#234F91" />
+</g>
+<rect x="437" y="113" width="380" height="254" rx="13" fill="#F3F7FC" stroke="#234F91" stroke-width="2.5" />
+<text x="627" y="162" font-family="Arial, Helvetica, Liberation Sans, sans-serif" font-size="31" fill="#234F91" font-weight="700" text-anchor="middle" >Replay archive</text>
+<g  transform="translate(545 191) scale(1)">
+<rect x="0" y="30" width="164" height="47" rx="8" fill="#FFFFFF" stroke="#234F91" stroke-width="3" />
+<rect x="13" y="44" width="9" height="17" rx="2" fill="#234F91" stroke="none" stroke-width="2" />
+<rect x="30" y="44" width="9" height="17" rx="2" fill="#85ABDB" stroke="none" stroke-width="2" />
+<rect x="50" y="44" width="48" height="17" rx="2" fill="#C0D4EB" stroke="none" stroke-width="2" />
+<circle cx="141" cy="53" r="6" fill="#006B60" stroke="none" stroke-width="1"/>
+<rect x="0" y="15" width="164" height="47" rx="8" fill="#FFFFFF" stroke="#234F91" stroke-width="3" />
+<rect x="13" y="29" width="9" height="17" rx="2" fill="#234F91" stroke="none" stroke-width="2" />
+<rect x="30" y="29" width="9" height="17" rx="2" fill="#85ABDB" stroke="none" stroke-width="2" />
+<rect x="50" y="29" width="48" height="17" rx="2" fill="#C0D4EB" stroke="none" stroke-width="2" />
+<circle cx="141" cy="38" r="6" fill="#006B60" stroke="none" stroke-width="1"/>
+<rect x="0" y="0" width="164" height="47" rx="8" fill="#FFFFFF" stroke="#234F91" stroke-width="3" />
+<rect x="13" y="14" width="9" height="17" rx="2" fill="#234F91" stroke="none" stroke-width="2" />
+<rect x="30" y="14" width="9" height="17" rx="2" fill="#85ABDB" stroke="none" stroke-width="2" />
+<rect x="50" y="14" width="48" height="17" rx="2" fill="#C0D4EB" stroke="none" stroke-width="2" />
+<circle cx="141" cy="23" r="6" fill="#006B60" stroke="none" stroke-width="1"/>
+</g>
+<text x="627" y="309" font-family="Arial, Helvetica, Liberation Sans, sans-serif" font-size="27" fill="#485C73" font-weight="400" text-anchor="middle" >Original replay parts</text>
+<text x="627" y="344" font-family="Arial, Helvetica, Liberation Sans, sans-serif" font-size="27" fill="#485C73" font-weight="400" text-anchor="middle" >Source manifests</text>
+</g>
+<g id="reconstruction" >
+<g  transform="translate(817 240) rotate(0)">
+<path d="M0 0H64" stroke="#006B60" stroke-width="3.5" fill="none" />
+<path d="M62 -8.4 L77 0 L62 8.4Z" stroke="none" stroke-width="2" fill="#006B60" />
+</g>
+<rect x="894" y="113" width="380" height="254" rx="13" fill="#EFF9F6" stroke="#006B60" stroke-width="2.5" />
+<text x="1084" y="162" font-family="Arial, Helvetica, Liberation Sans, sans-serif" font-size="31" fill="#006B60" font-weight="700" text-anchor="middle" >Replay parser</text>
+<g  transform="translate(985 199) scale(1)">
+<text x="-4" y="16" font-family="Arial, Helvetica, Liberation Sans, sans-serif" font-size="24" fill="#006B60" font-weight="700" text-anchor="end" >A</text>
+<path d="M16 8H228" stroke="#B3C9C9" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="20" cy="8" r="11" fill="#FFFFFF" stroke="#006B60" stroke-width="2.5"/>
+<circle cx="20" cy="8" r="5" fill="#BCE6DC" stroke="none" stroke-width="1"/>
+<circle cx="71" cy="8" r="11" fill="#FFFFFF" stroke="#006B60" stroke-width="2.5"/>
+<circle cx="71" cy="8" r="5" fill="#BCE6DC" stroke="none" stroke-width="1"/>
+<circle cx="122" cy="8" r="11" fill="#FFFFFF" stroke="#006B60" stroke-width="2.5"/>
+<rect x="116" y="2" width="12" height="12" rx="2" fill="#006B60" stroke="none" stroke-width="2" />
+<circle cx="173" cy="8" r="11" fill="#FFFFFF" stroke="#006B60" stroke-width="2.5"/>
+<circle cx="173" cy="8" r="5" fill="#BCE6DC" stroke="none" stroke-width="1"/>
+<circle cx="224" cy="8" r="11" fill="#FFFFFF" stroke="#006B60" stroke-width="2.5"/>
+<circle cx="224" cy="8" r="5" fill="#BCE6DC" stroke="none" stroke-width="1"/>
+<text x="-4" y="63" font-family="Arial, Helvetica, Liberation Sans, sans-serif" font-size="24" fill="#584691" font-weight="700" text-anchor="end" >B</text>
+<path d="M16 55H228" stroke="#B3C9C9" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="20" cy="55" r="11" fill="#FFFFFF" stroke="#584691" stroke-width="2.5"/>
+<circle cx="20" cy="55" r="5" fill="#DCD6EE" stroke="none" stroke-width="1"/>
+<circle cx="71" cy="55" r="11" fill="#FFFFFF" stroke="#584691" stroke-width="2.5"/>
+<circle cx="71" cy="55" r="5" fill="#DCD6EE" stroke="none" stroke-width="1"/>
+<circle cx="122" cy="55" r="11" fill="#FFFFFF" stroke="#584691" stroke-width="2.5"/>
+<circle cx="122" cy="55" r="5" fill="#DCD6EE" stroke="none" stroke-width="1"/>
+<circle cx="173" cy="55" r="11" fill="#FFFFFF" stroke="#584691" stroke-width="2.5"/>
+<rect x="167" y="49" width="12" height="12" rx="2" fill="#584691" stroke="none" stroke-width="2" />
+<circle cx="224" cy="55" r="11" fill="#FFFFFF" stroke="#584691" stroke-width="2.5"/>
+<circle cx="224" cy="55" r="5" fill="#DCD6EE" stroke="none" stroke-width="1"/>
+</g>
+<text x="1084" y="309" font-family="Arial, Helvetica, Liberation Sans, sans-serif" font-size="27" fill="#485C73" font-weight="400" text-anchor="middle" >Rebuild turn events</text>
+<text x="1084" y="344" font-family="Arial, Helvetica, Liberation Sans, sans-serif" font-size="27" fill="#485C73" font-weight="400" text-anchor="middle" >Validate match records</text>
+<g  transform="translate(1274 240) rotate(0)">
+<path d="M0 0H91" stroke="#006B60" stroke-width="3.5" fill="none" />
+<path d="M89 -8.4 L104 0 L89 8.4Z" stroke="none" stroke-width="2" fill="#006B60" />
+</g>
+<rect x="1378" y="113" width="382" height="254" rx="13" fill="#EFF9F6" stroke="#006B60" stroke-width="2.5" />
+<text x="1569" y="162" font-family="Arial, Helvetica, Liberation Sans, sans-serif" font-size="31" fill="#006B60" font-weight="700" text-anchor="middle" >Battle trajectories</text>
+<g  transform="translate(1449 198) scale(1)">
+<circle cx="4" cy="8" r="5.8" fill="#006B60" stroke="none" stroke-width="1"/>
+<rect x="24" y="2" width="54" height="12" rx="3" fill="#A5D7CC" stroke="none" stroke-width="2" />
+<rect x="88" y="2" width="81" height="12" rx="3" fill="#006B60" stroke="none" stroke-width="2" />
+<rect x="179" y="2" width="61" height="12" rx="3" fill="#76B8AC" stroke="none" stroke-width="2" />
+<circle cx="4" cy="34" r="5.8" fill="#4A958A" stroke="none" stroke-width="1"/>
+<rect x="24" y="28" width="54" height="12" rx="3" fill="#A5D7CC" stroke="none" stroke-width="2" />
+<rect x="88" y="28" width="51" height="12" rx="3" fill="#4A958A" stroke="none" stroke-width="2" />
+<rect x="149" y="28" width="91" height="12" rx="3" fill="#76B8AC" stroke="none" stroke-width="2" />
+<circle cx="4" cy="60" r="5.8" fill="#006B60" stroke="none" stroke-width="1"/>
+<rect x="24" y="54" width="54" height="12" rx="3" fill="#A5D7CC" stroke="none" stroke-width="2" />
+<rect x="88" y="54" width="67" height="12" rx="3" fill="#006B60" stroke="none" stroke-width="2" />
+<rect x="165" y="54" width="75" height="12" rx="3" fill="#76B8AC" stroke="none" stroke-width="2" />
+</g>
+<text x="1569" y="309" font-family="Arial, Helvetica, Liberation Sans, sans-serif" font-size="27" fill="#485C73" font-weight="400" text-anchor="middle" >JSONL and JSON</text>
+<text x="1569" y="344" font-family="Arial, Helvetica, Liberation Sans, sans-serif" font-size="27" fill="#485C73" font-weight="400" text-anchor="middle" >CSV turn reports</text>
+</g>
+<g id="headless-trials" >
+<rect x="40" y="538" width="324" height="254" rx="13" fill="#F6F4FC" stroke="#584691" stroke-width="2.5" />
+<text x="202" y="587" font-family="Arial, Helvetica, Liberation Sans, sans-serif" font-size="31" fill="#584691" font-weight="700" text-anchor="middle" >Trial plan</text>
+<g  transform="translate(105 615) scale(1)">
+<rect x="0" y="0" width="39" height="34" rx="5" fill="#FFFFFF" stroke="#9D94C0" stroke-width="2.4" />
+<rect x="8" y="14" width="23" height="6" rx="1.5" fill="#CDC7E4" stroke="none" stroke-width="2" />
+<rect x="52" y="0" width="39" height="34" rx="5" fill="#FFFFFF" stroke="#9D94C0" stroke-width="2.4" />
+<rect x="60" y="14" width="23" height="6" rx="1.5" fill="#584691" stroke="none" stroke-width="2" />
+<rect x="104" y="0" width="39" height="34" rx="5" fill="#FFFFFF" stroke="#9D94C0" stroke-width="2.4" />
+<rect x="112" y="14" width="23" height="6" rx="1.5" fill="#CDC7E4" stroke="none" stroke-width="2" />
+<rect x="156" y="0" width="39" height="34" rx="5" fill="#FFFFFF" stroke="#9D94C0" stroke-width="2.4" />
+<rect x="164" y="14" width="23" height="6" rx="1.5" fill="#CDC7E4" stroke="none" stroke-width="2" />
+<rect x="0" y="47" width="39" height="34" rx="5" fill="#FFFFFF" stroke="#9D94C0" stroke-width="2.4" />
+<rect x="8" y="61" width="23" height="6" rx="1.5" fill="#CDC7E4" stroke="none" stroke-width="2" />
+<rect x="52" y="47" width="39" height="34" rx="5" fill="#584691" stroke="#584691" stroke-width="2.4" />
+<path d="M61 64l7 7 14-15" stroke="#FFFFFF" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="104" y="47" width="39" height="34" rx="5" fill="#FFFFFF" stroke="#9D94C0" stroke-width="2.4" />
+<rect x="112" y="61" width="23" height="6" rx="1.5" fill="#CDC7E4" stroke="none" stroke-width="2" />
+<rect x="156" y="47" width="39" height="34" rx="5" fill="#FFFFFF" stroke="#9D94C0" stroke-width="2.4" />
+<rect x="164" y="61" width="23" height="6" rx="1.5" fill="#CDC7E4" stroke="none" stroke-width="2" />
+</g>
+<text x="202" y="734" font-family="Arial, Helvetica, Liberation Sans, sans-serif" font-size="27" fill="#485C73" font-weight="400" text-anchor="middle" >Team setups</text>
+<text x="202" y="769" font-family="Arial, Helvetica, Liberation Sans, sans-serif" font-size="27" fill="#485C73" font-weight="400" text-anchor="middle" >Scripted actions</text>
+<g  transform="translate(364 665) rotate(0)">
+<path d="M0 0H60" stroke="#584691" stroke-width="3.5" fill="none" />
+<path d="M58 -8.4 L73 0 L58 8.4Z" stroke="none" stroke-width="2" fill="#584691" />
+</g>
+<rect x="437" y="538" width="380" height="254" rx="13" fill="#F6F4FC" stroke="#584691" stroke-width="2.5" />
+<text x="627" y="587" font-family="Arial, Helvetica, Liberation Sans, sans-serif" font-size="31" fill="#584691" font-weight="700" text-anchor="middle" >Private battle</text>
+<g  transform="translate(552 657) scale(1)">
+<circle cx="0" cy="0" r="38" fill="#FFFFFF" stroke="#584691" stroke-width="3"/>
+<text x="0" y="12" font-family="Arial, Helvetica, Liberation Sans, sans-serif" font-size="34" fill="#584691" font-weight="700" text-anchor="middle" >A</text>
+<circle cx="150" cy="0" r="38" fill="#FFFFFF" stroke="#234F91" stroke-width="3"/>
+<text x="150" y="12" font-family="Arial, Helvetica, Liberation Sans, sans-serif" font-size="34" fill="#234F91" font-weight="700" text-anchor="middle" >B</text>
+<g  transform="translate(51 -9) rotate(0)">
+<path d="M0 0H35" stroke="#584691" stroke-width="3.5" fill="none" />
+<path d="M33 -8.4 L48 0 L33 8.4Z" stroke="none" stroke-width="2" fill="#584691" />
+</g>
+<g  transform="translate(99 9) rotate(180)">
+<path d="M0 0H35" stroke="#234F91" stroke-width="3.5" fill="none" />
+<path d="M33 -8.4 L48 0 L33 8.4Z" stroke="none" stroke-width="2" fill="#234F91" />
+</g>
+</g>
+<text x="627" y="734" font-family="Arial, Helvetica, Liberation Sans, sans-serif" font-size="27" fill="#485C73" font-weight="400" text-anchor="middle" >Two accounts</text>
+<text x="627" y="769" font-family="Arial, Helvetica, Liberation Sans, sans-serif" font-size="27" fill="#485C73" font-weight="400" text-anchor="middle" >Automated play</text>
+<g  transform="translate(627 538) rotate(-90)">
+<path d="M0 0H158" stroke="#234F91" stroke-width="3.5" fill="none" />
+<path d="M156 -8.4 L171 0 L156 8.4Z" stroke="none" stroke-width="2" fill="#234F91" />
+</g>
+<text x="646" y="445" font-family="Arial, Helvetica, Liberation Sans, sans-serif" font-size="26" fill="#234F91" font-weight="600" text-anchor="start" >Matched</text>
+<text x="646" y="478" font-family="Arial, Helvetica, Liberation Sans, sans-serif" font-size="26" fill="#234F91" font-weight="600" text-anchor="start" >replay</text>
+</g>
+<g id="trial-review" >
+<g  transform="translate(817 665) rotate(0)">
+<path d="M0 0H64" stroke="#584691" stroke-width="3.5" fill="none" />
+<path d="M62 -8.4 L77 0 L62 8.4Z" stroke="none" stroke-width="2" fill="#584691" />
+</g>
+<rect x="894" y="538" width="380" height="254" rx="13" fill="#F6F4FC" stroke="#584691" stroke-width="2.5" />
+<text x="1084" y="587" font-family="Arial, Helvetica, Liberation Sans, sans-serif" font-size="31" fill="#584691" font-weight="700" text-anchor="middle" >Player logs</text>
+<g  transform="translate(976 615) scale(1)">
+<rect x="0" y="0" width="96" height="80" rx="7" fill="#FFFFFF" stroke="#584691" stroke-width="2.4" />
+<rect x="13" y="14" width="24" height="9" rx="2" fill="#584691" stroke="none" stroke-width="2" />
+<rect x="13" y="33" width="68" height="5" rx="1.5" fill="#AC9FCD" stroke="none" stroke-width="2" />
+<rect x="13" y="47" width="47" height="5" rx="1.5" fill="#AC9FCD" stroke="none" stroke-width="2" />
+<rect x="13" y="61" width="60" height="5" rx="1.5" fill="#AC9FCD" stroke="none" stroke-width="2" />
+<rect x="119" y="0" width="96" height="80" rx="7" fill="#FFFFFF" stroke="#234F91" stroke-width="2.4" />
+<rect x="132" y="14" width="24" height="9" rx="2" fill="#234F91" stroke="none" stroke-width="2" />
+<rect x="132" y="33" width="47" height="5" rx="1.5" fill="#8CAACB" stroke="none" stroke-width="2" />
+<rect x="132" y="47" width="60" height="5" rx="1.5" fill="#8CAACB" stroke="none" stroke-width="2" />
+<rect x="132" y="61" width="68" height="5" rx="1.5" fill="#8CAACB" stroke="none" stroke-width="2" />
+</g>
+<text x="1084" y="734" font-family="Arial, Helvetica, Liberation Sans, sans-serif" font-size="27" fill="#485C73" font-weight="400" text-anchor="middle" >Submitted actions</text>
+<text x="1084" y="769" font-family="Arial, Helvetica, Liberation Sans, sans-serif" font-size="27" fill="#485C73" font-weight="400" text-anchor="middle" >Server responses</text>
+<g  transform="translate(1274 665) rotate(0)">
+<path d="M0 0H91" stroke="#584691" stroke-width="3.5" fill="none" />
+<path d="M89 -8.4 L104 0 L89 8.4Z" stroke="none" stroke-width="2" fill="#584691" />
+</g>
+<g  transform="translate(1569 367) rotate(90)">
+<path d="M0 0H158" stroke="#006B60" stroke-width="3.5" fill="none" />
+<path d="M156 -8.4 L171 0 L156 8.4Z" stroke="none" stroke-width="2" fill="#006B60" />
+</g>
+<text x="1588" y="445" font-family="Arial, Helvetica, Liberation Sans, sans-serif" font-size="26" fill="#006B60" font-weight="600" text-anchor="start" >Turn</text>
+<text x="1588" y="478" font-family="Arial, Helvetica, Liberation Sans, sans-serif" font-size="26" fill="#006B60" font-weight="600" text-anchor="start" >events</text>
+<rect x="1378" y="538" width="382" height="254" rx="13" fill="#EFF9F6" stroke="#006B60" stroke-width="2.5" />
+<text x="1569" y="587" font-family="Arial, Helvetica, Liberation Sans, sans-serif" font-size="31" fill="#006B60" font-weight="700" text-anchor="middle" >Turn comparison</text>
+<g  transform="translate(1453.5 620) scale(1)">
+<rect x="0" y="0" width="82" height="14" rx="3" fill="#BAAFD8" stroke="none" stroke-width="2" />
+<path d="M93 7h45" stroke="#8092A5" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 6"/>
+<rect x="149" y="0" width="82" height="14" rx="3" fill="#93CCC1" stroke="none" stroke-width="2" />
+<rect x="0" y="28" width="82" height="14" rx="3" fill="#584691" stroke="none" stroke-width="2" />
+<path d="M93 35h45" stroke="#8092A5" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 6"/>
+<rect x="149" y="28" width="82" height="14" rx="3" fill="#006B60" stroke="none" stroke-width="2" />
+<rect x="0" y="56" width="82" height="14" rx="3" fill="#BAAFD8" stroke="none" stroke-width="2" />
+<path d="M93 63h45" stroke="#8092A5" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 6"/>
+<rect x="149" y="56" width="82" height="14" rx="3" fill="#93CCC1" stroke="none" stroke-width="2" />
+</g>
+<text x="1569" y="734" font-family="Arial, Helvetica, Liberation Sans, sans-serif" font-size="27" fill="#485C73" font-weight="400" text-anchor="middle" >Align both players’ logs</text>
+<text x="1569" y="769" font-family="Arial, Helvetica, Liberation Sans, sans-serif" font-size="27" fill="#485C73" font-weight="400" text-anchor="middle" >with replay outcomes</text>
+</g>
+<g id="follow-up-trials" >
+<path d="M1569 792V862Q1569 875 1556 875H215Q202 875 202 862V805" stroke="#584691" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 9"/>
+<path d="M193 808L202 792L211 808Z" stroke="none" stroke-width="2" fill="#584691" />
+<rect x="628" y="846" width="542" height="58" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2" />
+<text x="900" y="885" font-family="Arial, Helvetica, Liberation Sans, sans-serif" font-size="30" fill="#584691" font-weight="600" text-anchor="middle" >Vary one condition and repeat</text>
+</g>
+</svg>

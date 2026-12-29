@@ -14,6 +14,7 @@ from . import (
     model,
     order,
     pipeline,
+    report,
     rooms,
     storage,
     trials,
@@ -26,6 +27,7 @@ def _parser():
     rooms.add_parser(commands)
     history.add_parser(commands)
     library.add_parser(commands)
+    report.add_parser(commands)
     gather = commands.add_parser(
         "collect", help="archive cached Unity replays and write a review run"
     )
@@ -150,6 +152,8 @@ def run(args):
 def main(argv=None):
     args = _parser().parse_args(argv)
     try:
+        if args.command == "report":
+            return report.main(args)
         if args.command == "rooms":
             return rooms.main(args)
         if args.command == "history":

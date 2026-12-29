@@ -36,6 +36,10 @@ def decode(raw):
     )
 
 
+def load(path):
+    return decode(path.read_bytes())
+
+
 def encode(value):
     return json.dumps(
         value, ensure_ascii=False, allow_nan=False, sort_keys=True, separators=(",", ":")

@@ -9,6 +9,7 @@ from pathlib import Path
 
 from . import duel_batch, probes
 from .duel_batch_review import load
+from .duel_evidence import STATUSES
 from .duel_report import csv_file
 from .resource_audit import write
 from .storage import check, decode, digest, encode, lines
@@ -16,17 +17,6 @@ from .storage import check, decode, digest, encode, lines
 REMAINING = {"D0", "D1", "D2", "D3", "J0", "J1", "J2", "K1", "K5", "M0", "M1", "W0", "W1"}
 SKIPPED = {"K1", "K5"}
 ROLES = {"A": "player", "B": "enemy"}
-# Name correspondence only. Leave raw status vectors untouched. The client uses
-# AbstractEffectInfo.statusDict, Fight Lab uses simulator/statuses.mjs.
-STATUSES = (
-    (0, "麻痹", 5),
-    (6, "害怕", 7),
-    (7, "疲惫", 6),
-    (20, "失明", 18),
-    (21, "抵抗异常", None),
-    (22, "焚烬", 20),
-    (29, "失神", 15),
-)
 NOTE = {
     "K": "同一个体实装 2150，未确认能保持面板、形态和技能切到 748，依操作单跳过",
     "D": "主副位及接管无独立画面，仅观察两种入场下的结算",

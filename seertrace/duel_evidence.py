@@ -1,9 +1,8 @@
 """Project paired journals into reproducible observation rows for the private handoff."""
 
 from . import chenxi, duel_events, duel_match, duel_review, duel_team, resources, unity
-from .duel_batch_review import load
 from .model import SIDES
-from .storage import check
+from .storage import check, load
 
 # Name correspondence only. Leave raw status vectors untouched. The client uses
 # AbstractEffectInfo.statusDict, Fight Lab uses simulator/statuses.mjs.

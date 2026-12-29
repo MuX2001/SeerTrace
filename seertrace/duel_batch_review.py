@@ -6,13 +6,9 @@ from pathlib import Path
 
 from . import duel_batch, duel_replay, duel_review, duel_team, history, storage, trials
 from .model import SIDES
-from .storage import check, decode, digest, encode
+from .storage import check, digest, encode, load
 
 OBJECTS = duel_batch.WORKSPACE / "data/seer-trace/objects"
-
-
-def load(path):
-    return decode(path.read_bytes())
 
 
 def collect(root):
