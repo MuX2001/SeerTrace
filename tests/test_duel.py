@@ -19,18 +19,20 @@ class TeamTests(unittest.IsolatedAsyncioTestCase):
         def pet(key):
             return {"catchTime": key}
 
-        original = {"active": [pet(i) for i in range(1, 7)], "reserve": [pet(8)]}
+        original = {"active": [pet(i) for i in range(1, 7)], "reserve": [pet(8), pet(9)]}
         team = duel_team.Team("A", [pet(70), pet(80)], {}, {})
         active = []
+        reserve = []
 
         def move(cmd, payload):
             if cmd == 2304:
                 key, target = struct.unpack(">II", payload)
-                self.assertIn(target, (0, 1))
-                if target == 1:
-                    active.append(key)
+                self.assertIn(target, (0, 1, 2, 3))
+                bag = reserve if target in (2, 3) else active
+                if target in (1, 2):
+                    bag.append(key)
                 else:
-                    active.remove(key)
+                    bag.remove(key)
             else:
                 self.assertEqual(cmd, 41462)
                 i, key, j, other = struct.unpack(">4I", payload)
@@ -38,13 +40,13 @@ class TeamTests(unittest.IsolatedAsyncioTestCase):
                 active[i - 1], active[j - 1] = other, key
             self.assertIn(len(active), range(1, 7))
 
-        async def current():
-            return {"active": [pet(i) for i in active], "reserve": [pet(8)]}
+        async def managed():
+            return {"active": [pet(i) for i in active], "reserve": [pet(i) for i in reserve]}
 
         s = SimpleNamespace(problem=None, _send=move, _writer=SimpleNamespace(drain=AsyncMock()))
         with TemporaryDirectory() as tmp, patch.object(duel_team, "DELAY", 0):
             manager = duel_team.Lineup(s, team, original, Path(tmp))
-            manager.current = current
+            manager.managed = managed
             for partial in (
                 [1, 2, 3, 4, 5, 6],
                 [1, 2],
@@ -56,12 +58,16 @@ class TeamTests(unittest.IsolatedAsyncioTestCase):
                 [2, 1, 3],
             ):
                 active[:] = partial
+                reserve[:] = [9]
                 await manager.arrange(restore=True)
                 self.assertEqual(active, [1, 2, 3, 4, 5, 6])
+                self.assertEqual(reserve, [8, 9])
             await manager.arrange()
             self.assertEqual(active, [70, 80])
+            self.assertEqual(reserve, [])
             await manager.arrange(restore=True)
             self.assertEqual(active, [1, 2, 3, 4, 5, 6])
+            self.assertEqual(reserve, [8, 9])
 
     async def test_views_only_record_battle_and_wait_for_both(self):
         stream = io.StringIO()

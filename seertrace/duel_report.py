@@ -58,7 +58,7 @@ def trials(args):
             frozen = load(root / (group + ".json"))
             check(
                 frozen["sides"] == plans[group]["sides"]
-                and frozen["client_version"] == "seertrace.calibration/v1",
+                and frozen["client_version"] in ("seertrace.calibration/v1", duel_batch.VERSION),
                 "unbound lineup",
             )
             yield folder, teams[group], plans[group], m

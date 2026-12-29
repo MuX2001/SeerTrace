@@ -32,6 +32,7 @@ from .resource_rules import Rules
 from .storage import check, decode, digest
 
 PROFILE = WORKSPACE / "data/seer-trace/duel-profile.json"
+VERSION = "seertrace.calibration/v2"
 CONTROL = {
     "H1": ("P1", 1, 3),
     "H0": ("P1", 0, 3),
@@ -80,6 +81,18 @@ BLOCKS = {
 SUPPLEMENT = {"X0": "M0", "X1": "M1"}
 REVERSED = {"W0", "W1", "J0", "J1", "J2", *SUPPLEMENT}
 JOURNALS = WORKSPACE / "data/seer-trace/inventories"
+
+
+def reserve_ids(group):
+    """Only the HP interventions and the preregistered Z0 replication need reserves."""
+    if group in CONTROL:
+        _, a, b = CONTROL[group]
+    elif group == "Z0":
+        a, b = 2, 3
+    else:
+        a, b = 0, 0
+    # Fixed species and slot order, independent of what happens to be in the bag.
+    return {"player": (2512, 2520)[:a], "enemy": (2512, 2530, 2520)[:b]}
 
 
 @cache
@@ -201,7 +214,7 @@ def prepare(audit, handoff, order):
         if group in FOLLOW_UP:
             plan.update(experiment=group)
             plan["rules"] = [
-                "Same equipment and reserves. Use both submitted IDs and observed damage.",
+                "Keep the same equipment. Use both submitted IDs and observed damage.",
                 "Z0 both use defense on T2, then attack. Z1 checks the odd max HP threshold.",
             ]
             for card in plan["sides"].values():
@@ -210,8 +223,10 @@ def prepare(audit, handoff, order):
                     for n, skill in enumerate(FOLLOW_UP[group][1], 1)
                 ]
         teams[group] = {}
+        reserves = reserve_ids(group)
         for side, base in initial.items():
             snap = snapshots[side]
+            duel_team.resolve_reserve(base.original["reserve"], reserves[side])
             target = []
             for card in plan["sides"][side]["team"]:
                 build = card["build"]
@@ -287,7 +302,7 @@ def prepare(audit, handoff, order):
                     "unverified handoff individual",
                 )
                 target.append(p)
-            teams[group][side] = replace(base, target=target)
+            teams[group][side] = replace(base, target=target, reserve=reserves[side])
         plans[group] = plan
     return initial, plans, teams, extras
 
@@ -295,10 +310,15 @@ def prepare(audit, handoff, order):
 def freeze(root, plans, server):
     cards = {}
     for group, plan in plans.items():
+        reserves = reserve_ids(group)
         frozen = plan | {
-            "client_version": "seertrace.calibration/v1",
+            "client_version": VERSION,
             "experiment": root.name + "-" + group,
-            "rules": [*plan["rules"], f"CN {server}. Traditional numbered room, two per side."],
+            "rules": [
+                *plan["rules"],
+                f"CN {server}. Traditional numbered room, two per side.",
+                f"Exact reserves A={list(reserves['player'])}, B={list(reserves['enemy'])}.",
+            ],
         }
         raw = pilot.write(root / f"{group}.json", frozen)
         cards[group] = {s: list(trials.schedule(raw, s)) for s in SIDES}
@@ -339,10 +359,7 @@ async def run(order, prepared, root, env_file, restore_from):
                 name = f"{base.alias}.original.bag"
                 raw = pilot.write(root / name, (restore_from / name).read_bytes())
                 bag = resources.bags(raw)
-                check(
-                    [*bag["active"], *bag["reserve"]] == list(base.original.values()),
-                    "wrong backup",
-                )
+                check(bag == base.original, "wrong backup")
             else:
                 bag = await duel_team.inspect(session, base, root)
                 pilot.write(root / f"{side}.before.json", await pilot.listing(session))
@@ -378,15 +395,9 @@ async def run(order, prepared, root, env_file, restore_from):
                 await adjustment.apply(plans, teams)
         cards = {} if restore_from else freeze(root, plans, server[0])
         for i, (group, n) in enumerate([] if restore_from else order, 1):
-            reserves = {}
-            for j, (side, manager) in enumerate(managers.items(), 1):
-                target = CONTROL[group][j] if group in CONTROL else None
-                if speed and side == "player":
-                    reserves[side] = [p["id"] for p in (await manager.current())["reserve"]]
-                else:
-                    reserves[side] = await manager.set_reserve(target)
+            for side, manager in managers.items():
                 await manager.select(teams[group][side])
-            pilot.write(root / f"{i:02}.reserve.json", reserves)
+            await duel_team.record_reserve(root, i, managers, teams[group])
             actions = {s: cards[group][s][n - 1] for s in SIDES}
             await match(sessions, teams[group], actions, root / f"{i:02}-{group}-{n}")
             if group == "I0":
@@ -430,7 +441,12 @@ def main():
     )
     order = order[args.start - 1 : stop]
     prepared = prepare(args.audit, args.handoff, order)
-    report("schedule", order=order, delay_ms=int(duel_team.DELAY * 1000))
+    report(
+        "schedule",
+        order=order,
+        reserves={g: reserve_ids(g) for g in prepared[1]},
+        delay_ms=int(duel_team.DELAY * 1000),
+    )
     if not (args.execute or args.restore_from):
         return 0
     with (RUNS / ".duel.lock").open("a") as lock:

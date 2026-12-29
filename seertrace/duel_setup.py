@@ -3,8 +3,7 @@
 import asyncio
 from dataclasses import replace
 
-from . import duel, duel_team, online, resources
-from .chenxi import BROTHERS
+from . import duel, duel_team, resources
 from .duel_team import DELAY, read, slots
 from .storage import check
 
@@ -15,7 +14,6 @@ class Setup(duel_team.Lineup):
     def __init__(self, session, base, original, root, extras):
         super().__init__(session, base, original, root)
         self.base = base
-        self.backup = original
         self.extras = extras
         self.allowed.update(extras)
         self.root = root
@@ -68,53 +66,6 @@ class Setup(duel_team.Lineup):
             raw = await read(self.session, 2301, key)
             observed, stop = resources.pet(raw)
             check(stop == len(raw) and observed == p, "stored favorite build differs")
-
-    async def move(self, cmd, key, *params):
-        await asyncio.sleep(DELAY)
-        if self.session.problem:
-            raise online.RoomError(self.session.problem)
-        self.session._send(cmd, online._words(key, *params))
-        await self.session._writer.drain()
-        await asyncio.sleep(DELAY)
-
-    async def set_reserve(self, count=None):
-        """Vary only the brothers in the non-playing bag. Reinsert in original order."""
-        backup = self.backup["reserve"]
-        brothers = [p for p in backup if p["id"] in BROTHERS]
-        if count is None:
-            count = len(brothers)
-        check(0 <= count <= len(brothers), "reserve combination unavailable")
-        wanted = [p for p in backup if p not in brothers[count:]]
-        bag = resources.bags(await read(self.session, 43706))
-        active, cur = bag["active"], bag["reserve"]
-        check(
-            set(slots(bag)) <= self.allowed and all(p in backup for p in cur),
-            "unexpected bag while managing reserve",
-        )
-        if cur != wanted:
-            # Deposits preserve the relative order of the remaining pets.
-            keep = [p for p in cur if p in wanted]
-            while keep and keep != wanted[: len(keep)]:
-                keep.pop()
-            for p in reversed(cur.copy()):
-                if p not in keep:
-                    await self.move(2304, p["catchTime"], 3)
-                    cur.remove(p)
-                    check(
-                        resources.bags(await read(self.session, 43706))
-                        == {"active": active, "reserve": cur},
-                        "reserve deposit not confirmed",
-                    )
-            for p in wanted[len(cur) :]:
-                await self.move(2304, p["catchTime"], 2)
-                cur.append(p)
-                check(
-                    resources.bags(await read(self.session, 43706))
-                    == {"active": active, "reserve": cur},
-                    "reserve withdrawal not confirmed",
-                )
-        self.original = self.backup | {"reserve": wanted}
-        return [p["id"] for p in wanted]
 
     async def reorder(self, current, desired):
         key = current["catchTime"]
@@ -211,8 +162,6 @@ class Setup(duel_team.Lineup):
 
     async def reset(self, side):
         check(not (await self.session.seat()).number, "still seated")
-        await self.set_reserve()
-        await self.normalize()
         await duel.restore(self, side, self.root)
         await self.restore_favorites()
         if not (self.base.alias == "BETA" and (self.root / "speed-start.json").exists()):

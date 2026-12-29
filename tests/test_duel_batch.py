@@ -4,6 +4,7 @@ import io
 import json
 import os
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
@@ -181,6 +182,48 @@ class DriverTests(unittest.IsolatedAsyncioTestCase):
         for block in duel_batch.BLOCKS.values():
             self.assertEqual(len({g in duel_batch.REVERSED for g, _ in block}), 1)
 
+    def test_only_explicit_hp_controls_and_z0_have_reserves(self):
+        three = (2512, 2530, 2520)
+        expected = {
+            "H0": ((), three),
+            "H1": ((2512,), three),
+            "H2": ((2512, 2520), three),
+            "H4": ((), three),
+            "Z0": ((2512, 2520), three),
+        }
+        for group, _ in sum(duel_batch.BLOCKS.values(), ()):
+            a, b = expected.get(group, ((), ()))
+            self.assertEqual(duel_batch.reserve_ids(group), {"player": a, "enemy": b}, group)
+
+    def test_reserves_must_resolve_to_unique_audited_individuals(self):
+        backup = [{"id": 2512, "catchTime": i} for i in (7, 8)]
+        for ids in ((2520,), (2512,), (2512, 2512)):
+            with self.assertRaises(ValueError):
+                duel_team.resolve_reserve(backup, ids)
+
+    def test_only_legacy_runs_can_inherit_backup_when_reading_evidence(self):
+        with TemporaryDirectory() as tmp, patch.object(duel_team.resources, "bags") as bags:
+            root = Path(tmp)
+            for alias in ("ALPHA", "BETA"):
+                (root / f"{alias}.original.bag").write_bytes(b"fixture")
+            bags.return_value = {"reserve": [{"id": 2512}, {"id": 3519}]}
+            plan = root / "O0.json"
+            plan.write_text('{"client_version":"seertrace.calibration/v1"}')
+            folder = root / "01-O0-1"
+            self.assertEqual(duel_evidence.reserve(folder)["player"], [2512, 3519])
+            plan.write_text(json.dumps({"client_version": duel_batch.VERSION}))
+            with self.assertRaisesRegex(ValueError, "missing pre-match"):
+                duel_evidence.reserve(folder)
+            (root / "H1.json").write_bytes(plan.read_bytes())
+            actual = {"player": [2512], "enemy": [2512, 2530, 2520]}
+            record = root / "02.reserve.json"
+            record.write_text(json.dumps(actual))
+            self.assertEqual(duel_evidence.reserve(root / "02-H1-1"), actual)
+            for wrong in ([2520], [2512, 3519], []):
+                record.write_text(json.dumps(actual | {"player": wrong}))
+                with self.assertRaisesRegex(ValueError, "wrong pre-match"):
+                    duel_evidence.reserve(root / "02-H1-1")
+
     async def test_voluntary_switch_consumes_choice(self):
         s = SimpleNamespace(
             problem=None, _send=lambda *args: None, _writer=SimpleNamespace(drain=AsyncMock())
@@ -208,11 +251,14 @@ class DriverTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_reserve_recovery_after_interruption(self):
         def pet(pid):
-            return {"id": pid, "catchTime": pid + 1000}
+            return {"id": pid, "catchTime": pid + 1000, "skills": []}
 
         team = duel_team.Team("LOCAL", [pet(12), pet(32)], {}, {})
-        original = {"active": [pet(1), pet(2)], "reserve": [pet(i) for i in (2512, 2520, 3512)]}
-        current = {"active": original["active"], "reserve": original["reserve"].copy()}
+        original = {
+            "active": [pet(1), pet(2)],
+            "reserve": [pet(i) for i in (3519, 2520, 3512, 2512)],
+        }
+        current = {"active": team.target, "reserve": original["reserve"].copy()}
 
         async def update(cmd, key, pos):
             self.assertEqual(cmd, 2304)
@@ -225,7 +271,7 @@ class DriverTests(unittest.IsolatedAsyncioTestCase):
 
         with (
             TemporaryDirectory() as root,
-            patch.object(duel_setup, "read", new=AsyncMock(return_value=current)),
+            patch.object(duel_team, "read", new=AsyncMock(return_value=current)),
             patch.object(
                 duel_setup.resources,
                 "bags",
@@ -234,12 +280,61 @@ class DriverTests(unittest.IsolatedAsyncioTestCase):
         ):
             mgr = duel_setup.Setup(None, team, original, Path(root), {})
             mgr.move = update
-            self.assertEqual(await mgr.set_reserve(1), [2512, 3512])
-            self.assertEqual(await mgr.set_reserve(0), [3512])
+            for group in ("H1", "H0", "H2", "O0", "Z0"):
+                ids = duel_batch.reserve_ids(group)["player"]
+                await mgr.select(replace(team, reserve=ids))
+                self.assertEqual(current["reserve"], [pet(i) for i in ids])
+            current["reserve"].pop()
             recovery = duel_setup.Setup(None, team, original, Path(root), {})
             recovery.move = update
-            await recovery.set_reserve()
-            self.assertEqual(current, original)
+            await recovery.set_reserve(restore=True)
+            self.assertEqual(current["reserve"], original["reserve"])
+            current["reserve"].append(pet(999))
+            with self.assertRaisesRegex(ValueError, "unexpected reserve"):
+                await recovery.set_reserve()
+
+    async def test_pre_match_record_rejects_any_unplanned_pet(self):
+        team = duel_team.Team("LOCAL", [{"id": 12}, {"id": 32}], {}, {})
+        teams = dict.fromkeys(("player", "enemy"), team)
+        bag = {"active": team.target, "reserve": []}
+        managers = {s: SimpleNamespace(current=AsyncMock(return_value=bag)) for s in teams}
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = root / "01-P0-1"
+            (root / "P0.json").write_text(json.dumps({"client_version": duel_team.PILOT_VERSION}))
+            with self.assertRaisesRegex(ValueError, "missing pre-match"):
+                duel_evidence.reserve(folder)
+            await duel_team.record_reserve(root, 1, managers, teams)
+            self.assertEqual(duel_evidence.reserve(folder), {"player": [], "enemy": []})
+            for slot in ("active", "reserve"):
+                managers["enemy"].current.return_value = bag | {slot: [*bag[slot], {"id": 3519}]}
+                with self.assertRaisesRegex(ValueError, "before pairing"):
+                    await duel_team.record_reserve(root, 2, managers, teams)
+                self.assertFalse((root / "02.reserve.json").exists())
+            (root / "01.reserve.json").write_text('{"player":[2512],"enemy":[]}')
+            with self.assertRaisesRegex(ValueError, "wrong pre-match"):
+                duel_evidence.reserve(folder)
+
+    async def test_speed_requires_a_real_panel_change_with_empty_reserve(self):
+        lead = {"id": 4697, "catchTime": 1}
+        partner = {"id": 12, "catchTime": 2, "pvp_hp_total": 515, "pvp_speed_total": 324}
+        outfit = duel_speed.OUTFIT
+        profile = {"outfit": {"clothes": outfit, "fire": 0}}
+        team = duel_team.Team("BETA", [lead, partner], {}, profile)
+        manager = SimpleNamespace(session=None, move=AsyncMock())
+        speed = duel_speed.Speed(manager, team)
+        bag = {"active": team.target.copy(), "reserve": []}
+        with (
+            patch.object(duel_speed, "read", new=AsyncMock(return_value=bag)),
+            patch.object(duel_speed.resources, "bags", side_effect=lambda data: data),
+            patch("asyncio.sleep", new=AsyncMock()),
+        ):
+            with self.assertRaisesRegex(ValueError, "outfit not confirmed"):
+                await speed.set_outfit(outfit[:-1])
+            bag["active"][1] = partner | {"pvp_hp_total": 455, "pvp_speed_total": 264}
+            await speed.set_outfit(outfit[:-1])
+            bag["active"][1] = partner
+            await speed.set_outfit(outfit)
 
 
 @unittest.skipUnless(os.environ.get("SEERTRACE_BATCH_RUNS"), "requires paired follow-up logs")

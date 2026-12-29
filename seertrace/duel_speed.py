@@ -80,32 +80,37 @@ class Speed:
         check(not ids, "missing original mark")
 
     async def set_outfit(self, clothes):
-        # 2051 can return the previous outfit in this connection. Verify all
-        # reserve panels now, then re-read the original outfit after reconnect.
+        # 2051 can be stale. Slot two keeps its marks, so its PvP totals isolate
+        # the belt change even with an empty reserve. Recheck 2051 after reconnect.
         await self.m.move(2604, len(clothes), *clothes)
-        expected = self.m.backup["reserve"]
-        if clothes != OUTFIT:
-            expected = [
-                p | {k: p[k] - 60 for k in ("pvp_hp_total", "pvp_speed_total", "pvp_curHp")}
-                for p in expected
-            ]
+        restore = clothes == OUTFIT
+        delta = 0 if restore else -60
+        partner = self.team.target[1]
         for _ in range(6):
-            if resources.bags(await read(self.m.session, 43706))["reserve"] == expected:
+            bag = await self.lineup(restore)
+            observed = bag["active"][1]
+            if all(
+                observed[k] == partner[k] + delta for k in ("pvp_hp_total", "pvp_speed_total")
+            ) and (not bag["reserve"] or bag["reserve"] == self.m.original["reserve"]):
                 return
             await asyncio.sleep(1)
         raise ValueError("outfit not confirmed")
 
-    async def single(self):
+    async def lineup(self, restore):
         bag = resources.bags(await read(self.m.session, 43706))
+        # An interrupted v1 adjustment may still have the original reserves.
         check(
             slots(bag) == self.team.keys
-            and slots(bag, "reserve") == slots(self.m.backup, "reserve"),
+            and (
+                not bag["reserve"]
+                or (restore and slots(bag, "reserve") == slots(self.m.original, "reserve"))
+            ),
             "lineup changed while adjusting speed",
         )
-        return bag["active"][0]
+        return bag
 
     async def marks(self, restore):
-        pet = await self.single()
+        pet = (await self.lineup(restore))["active"][0]
         for index, h in enumerate(HOLES):
             desired = self.pet[h] if restore else 0
             check(pet[h] in (0, self.pet[h]), "unexpected mark")
@@ -116,7 +121,7 @@ class Speed:
                     check(28906 in [m["id"] for m in pet["skills"]], "missing original skill")
                     await self.m.move(41190, desired, self.key, 4697, 28906)
                 await self.m.move(2359, self.key, index, MARKS[index] if restore else 0, desired)
-                pet = await self.single()
+                pet = (await self.lineup(restore))["active"][0]
                 check(pet[h] == desired, "mark slot not confirmed")
 
     async def recover(self):
@@ -135,7 +140,7 @@ class Speed:
         await self.recover()
         data = pilot.write(self.m.root / "priority.bag", await read(self.m.session, 43706))
         bag = resources.bags(data)
-        self.m.original = self.m.backup | {"reserve": bag["reserve"]}
+        check(not bag["reserve"], "unexpected speed reserve")
         duel.report(
             "speed",
             a=bag["active"][0]["pvp_speed_total"],
@@ -153,8 +158,7 @@ class Speed:
             await self.marks(True)
             await self.set_outfit(OUTFIT)
             await self.recover()
-            self.m.original = self.m.backup
             self.m.team = self.team
-            await self.m.ensure_full()
+            check((await self.m.managed())["active"] == self.team.target, "speed team not restored")
         await self.check_marks()
         duel.report("marks_restored", pet=4697)

@@ -1,6 +1,6 @@
 """Project paired journals into reproducible observation rows for the private handoff."""
 
-from . import chenxi, duel_events, duel_match, duel_review, resources, unity
+from . import chenxi, duel_events, duel_match, duel_review, duel_team, resources, unity
 from .duel_batch_review import load
 from .model import SIDES
 from .storage import check
@@ -162,11 +162,20 @@ def parse(folder, teams):
 
 
 def reserve(folder):
-    path = folder.parent / (folder.name[:2] + ".reserve.json")
-    from .duel_batch import REVERSED
+    from . import duel_batch
 
     group = folder.name.split("-")[1]
-    aliases = ("BETA", "ALPHA") if group in REVERSED else ("ALPHA", "BETA")
+    version = load(folder.parent / f"{group}.json")["client_version"]
+    pilot = group in ("P0", "P1")
+    if version == (duel_team.PILOT_VERSION if pilot else duel_batch.VERSION):
+        return duel_team.checked_reserve(folder, duel_batch.reserve_ids(group))[0]
+
+    # Only v1 kept the audited reserve by default. Early P/O/V runs have no
+    # separate pre-match file, so their HP ledger still needs the original bags.
+    legacy = "seertrace.duel/v1" if pilot else "seertrace.calibration/v1"
+    check(version == legacy, "unknown reserve protocol")
+    path = folder.parent / (folder.name[:2] + ".reserve.json")
+    aliases = ("BETA", "ALPHA") if group in duel_batch.REVERSED else ("ALPHA", "BETA")
     original = {
         s: [
             p["id"]

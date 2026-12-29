@@ -23,6 +23,8 @@ cp examples/private-plan.json "$plan"
 
 Record the region, client version, mode, rules, titles, suits, exact teams, skill sets, starting resources and effective stats. Use `build` for additional known setup fields. Record uncontrolled modifiers and the stopping rule under `rules`. Select the turn and eligible outcomes before the study. Set a unique experiment name for each new series. Even whitespace changes the plan hash. Freeze this file before issuing cards.
 
+Bring only the listed active pets. Empty both reserve bags unless the plan explicitly requires specific reserves. List those pets by side in `rules` and check both bags before each match. Reserve effects can change HP even when those pets never enter battle.
+
 ```bash
 python3 -B -m seertrace schedule "$plan" --side player > "$out/player.jsonl"
 python3 -B -m seertrace schedule "$plan" --side enemy > "$out/enemy.jsonl"

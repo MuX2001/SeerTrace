@@ -1,4 +1,4 @@
-"""Private P0/P1 lineups. Resolve the exact four individuals and undo temporary moves."""
+"""Audited private-duel lineups and reversible changes to both bags."""
 
 import asyncio
 import csv
@@ -10,6 +10,7 @@ from .model import SIDES
 from .storage import check, decode, digest
 
 DELAY = 0.5
+PILOT_VERSION = "seertrace.duel/v2"
 ORDER = (("P0", 1), ("P1", 1), ("P1", 2), ("P0", 2), ("P1", 3), ("P0", 3), ("P0", 4), ("P1", 4))
 
 
@@ -89,7 +90,11 @@ def series(audit, handoff, journals, *, snapshots=None):
                 ],
                 "unexpected pilot script",
             )
-        teams[side] = Team(alias, pets, snapshot["builds"], snapshot["profiles"])
+        # Preserve the active/reserve boundary as well as the order within each bag.
+        original = {"active": [], "reserve": []}
+        for key, pet in snapshot["builds"].items():
+            original[snapshot["locations"][key]["location"]].append(pet)
+        teams[side] = Team(alias, pets, original, snapshot["profiles"])
     return plans, teams
 
 
@@ -99,6 +104,7 @@ class Team:
     target: list
     original: dict
     profiles: dict
+    reserve: tuple[int, ...] = ()
 
     @property
     def keys(self):
@@ -113,6 +119,39 @@ async def read(session, command, *args):
 
 def slots(bag, name="active"):
     return [p["catchTime"] for p in bag[name]]
+
+
+def resolve_reserve(backup, species):
+    """Only a uniquely identified, audited individual can fill a requested slot."""
+    check(len(set(species)) == len(species), "duplicate reserve request")
+    selected = []
+    for pid in species:
+        matches = [p for p in backup if p["id"] == pid]
+        check(len(matches) == 1, "missing or ambiguous reserve pet")
+        selected.append(matches[0])
+    return selected
+
+
+async def record_reserve(root, number, managers, teams):
+    """Read both complete lineups again just before pairing, after all setup changes."""
+    observed = {}
+    for side in SIDES:
+        bag = await managers[side].current()
+        observed[side] = [p["id"] for p in bag["reserve"]]
+        check(
+            bag["active"] == teams[side].target and observed[side] == list(teams[side].reserve),
+            "unexpected lineup before pairing",
+        )
+    pilot.write(root / f"{number:02}.reserve.json", observed)
+
+
+def checked_reserve(folder, expected):
+    path = folder.parent / (folder.name[:2] + ".reserve.json")
+    check(path.is_file(), "missing pre-match reserve record")
+    raw = path.read_bytes()
+    actual = decode(raw)
+    check(actual == {s: list(expected[s]) for s in SIDES}, "wrong pre-match reserves")
+    return actual, digest(raw)
 
 
 def same_build(current, reference):
@@ -140,9 +179,8 @@ async def inspect(session, team, root):
     raw = await read(session, 43706)
     bag = resources.bags(raw)
     pilot.write(root / f"{team.alias}.original.bag", raw)
-    original = [*bag["active"], *bag["reserve"]]
     check(
-        len(bag["active"]) >= 2 and list(team.original.values()) == original,
+        len(bag["active"]) >= 2 and bag == team.original,
         "live lineup changed since audit",
     )
     await profile(session, team)
@@ -171,25 +209,67 @@ async def inspect(session, team, root):
 
 
 class Lineup:
-    """Only move the recorded active team and its two replacements. Keep a pet active."""
+    """Keep one pet active and keep the original backup separate from the trial lineup."""
 
     def __init__(self, session, team, original, root):
         self.session = session
         self.team = team
         self.original = original
+        self._reserve = original["reserve"]
         self.path = root / f"{team.alias}.moves.jsonl"
         self.allowed = set(slots(original) + team.keys)
         check(len(self.allowed) == len(slots(original)) + 2, "target already active")
 
-    async def current(self):
+    async def managed(self):
+        """Allow interrupted moves, but never operate on an unrecognized individual."""
         bag = resources.bags(await read(self.session, 43706))
-        check(bag["reserve"] == self.original["reserve"], "reserve team changed")
         active = slots(bag)
         check(
             active and len(set(active)) == len(active) and set(active) <= self.allowed,
             "unexpected active pets",
         )
+        reserve = slots(bag, "reserve")
+        check(
+            len(set(reserve)) == len(reserve)
+            and all(p in self.original["reserve"] for p in bag["reserve"]),
+            "unexpected reserve pets",
+        )
         return bag
+
+    async def current(self):
+        bag = await self.managed()
+        check(bag["reserve"] == self._reserve, "reserve team changed")
+        return bag
+
+    async def move(self, cmd, key, *params):
+        await asyncio.sleep(DELAY)
+        if self.session.problem:
+            raise online.RoomError(self.session.problem)
+        self.session._send(cmd, online._words(key, *params))
+        await self.session._writer.drain()
+        await asyncio.sleep(DELAY)
+
+    async def set_reserve(self, *, restore=False):
+        backup = self.original["reserve"]
+        wanted = backup if restore else resolve_reserve(backup, self.team.reserve)
+        bag = await self.managed()
+        cur = bag["reserve"]
+        # Deposits preserve order and withdrawals append. Keep the longest possible
+        # prefix of the requested lineup, including after an interrupted restoration.
+        keep = []
+        for pet in cur:
+            if len(keep) < len(wanted) and pet == wanted[len(keep)]:
+                keep.append(pet)
+        for pet in reversed(cur.copy()):
+            if pet not in keep:
+                await self.move(2304, pet["catchTime"], 3)
+                cur.remove(pet)
+                check(await self.managed() == bag, "reserve deposit not confirmed")
+        for pet in wanted[len(cur) :]:
+            await self.move(2304, pet["catchTime"], 2)
+            cur.append(pet)
+            check(await self.managed() == bag, "reserve withdrawal not confirmed")
+        self._reserve = wanted
 
     async def _move(self, active, operation, key, other=None):
         from .storage import encode
@@ -212,12 +292,7 @@ class Lineup:
                 print(encode(dict(at=pilot.now(), **fields)), file=journal, flush=True)
 
             write(operation=operation, before=active, expected=sorted(expected))
-            await asyncio.sleep(DELAY)
-            if self.session.problem:
-                raise online.RoomError(self.session.problem)
-            self.session._send(cmd, online._words(*params))
-            await self.session._writer.drain()
-            await asyncio.sleep(DELAY)
+            await self.move(cmd, *params)
             bag = await self.current()
             actual = slots(bag)
             write(observed=actual)
@@ -240,7 +315,14 @@ class Lineup:
                 (await self.current())["active"] == self.team.target, "HP/PP recovery not confirmed"
             )
 
+    async def normalize(self):
+        if slots(await self.current()) == self.team.keys:
+            await self.ensure_full()
+
     async def arrange(self, *, restore=False):
+        await self.set_reserve(restore=restore)
+        if restore:
+            await self.normalize()
         wanted = slots(self.original) if restore else self.team.keys
         active = slots(await self.current())
         # Remove surplus from the end, adding a requested pet before removing the last.

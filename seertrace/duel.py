@@ -48,8 +48,6 @@ async def restore(manager, side, root):
     try:
         s = manager.session
         check(not (await s.seat()).number, "still seated, cannot restore")
-        if duel_team.slots(await manager.current()) == manager.team.keys:
-            await manager.ensure_full()
         await manager.arrange(restore=True)
         raw = await duel_team.read(s, 43706)
         pilot.write(root / f"{s.alias}.restored.bag", raw)
@@ -67,10 +65,11 @@ async def restore(manager, side, root):
 def freeze(plans, root, server):
     cards = {}
     for key, plan in plans.items():
-        plan["client_version"] = "seertrace.duel/v1"
+        plan["client_version"] = duel_team.PILOT_VERSION
         plan["experiment"] = root.name + "-" + key
         plan["rules"] = [
             f"CN {server}. Two active pets per side, numbered traditional room, default rules.",
+            "Empty reserve bags on both sides.",
             "Keep the audited equipment. Client version names the headless runner.",
             "Collect T1 and T2. Then attack to completion. Replace a fainted starter with slot 2.",
         ]
@@ -95,6 +94,7 @@ async def execute(args, plans, teams, root, sessions, original, server):
             for side, a in actions.items():
                 await lineups[side].ensure_full()
                 pilot.write(out / f"{side}.card.json", a)
+            await duel_team.record_reserve(root, i, lineups, teams)
             creator = actions["player"]["room_creator"]
             report("pairing", game=i, group=group, trial=n, creator=creator)
             async with duel_match.paired(sessions, creator, out) as views:
@@ -128,18 +128,15 @@ async def run(args, plans, teams, root):
                 filename = f"{user.alias}.original.bag"
                 raw = ((args.restore_from or args.continue_from) / filename).read_bytes()
                 before = resources.bags(raw)
-                check(
-                    [*before["active"], *before["reserve"]] == list(teams[side].original.values()),
-                    "backup differs from the audited team",
-                )
+                check(before == teams[side].original, "backup differs from the audited team")
                 pilot.write(root / filename, raw)
                 lineup = duel_team.Lineup(session, teams[side], before, root)
-                current = await lineup.current()
+                current = await lineup.managed()
                 report(
                     "current",
                     side=side,
                     active=[p["id"] for p in current["active"]],
-                    unchanged_reserve=True,
+                    reserve=[p["id"] for p in current["reserve"]],
                 )
                 if args.restore_from:
                     await restore(lineup, side, root)
@@ -148,14 +145,15 @@ async def run(args, plans, teams, root):
                 await duel_team.profile(session, teams[side])
                 original[side] = before
             else:
-                original[side] = await duel_team.inspect(session, teams[side], root)
+                current = await duel_team.inspect(session, teams[side], root)
+                original[side] = current
             listing = await pilot.listing(session)
             pilot.write(root / f"{side}.before.json", listing)
             report(
                 "verified",
                 side=side,
-                active=len(current["active"] if args.continue_from else original[side]["active"]),
-                reserve=len(original[side]["reserve"]),
+                active=len(current["active"]),
+                reserve=len(current["reserve"]),
                 prior_pair=len(listing["pair"]),
             )
         if args.execute:
@@ -187,7 +185,12 @@ def main():
         check(not args.continue_from or args.execute, "--continue-from requires --execute")
         check(args.start <= args.through, "invalid pilot range")
         plans, teams = duel_team.series(args.audit, args.handoff, args.journals)
-        report("schedule", order=duel_team.ORDER, delay_ms=int(duel_team.DELAY * 1000))
+        report(
+            "schedule",
+            order=duel_team.ORDER,
+            reserve={s: t.reserve for s, t in teams.items()},
+            delay_ms=int(duel_team.DELAY * 1000),
+        )
         if not (args.check or args.execute or args.restore_from):
             return 0
         RUNS.mkdir(mode=0o700, parents=True, exist_ok=True)

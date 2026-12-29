@@ -138,6 +138,11 @@ def review_match(path, teams):
     plan = (path.parent / f"{group}.json").read_bytes()
     views = {}
     sources = {"plan": digest(plan)}
+    version = decode(plan)["client_version"]
+    if version == duel_team.PILOT_VERSION:
+        _, sources["reserve"] = duel_team.checked_reserve(path, {s: () for s in SIDES})
+    else:
+        check(version == "seertrace.duel/v1", "unknown pilot version")
     for side in SIDES:
         expected = list(trials.schedule(plan, side))[n - 1]
         check(decode((path / f"{side}.card.json").read_bytes()) == expected, "changed card")

@@ -4,7 +4,7 @@ import argparse
 import os
 from pathlib import Path
 
-from . import duel_batch, duel_replay, duel_review, history, storage, trials
+from . import duel_batch, duel_replay, duel_review, duel_team, history, storage, trials
 from .model import SIDES
 from .storage import check, decode, digest, encode
 
@@ -39,6 +39,13 @@ def collect(root):
             "window": [{"creator": creator}],
             "settlements": [out["settlements"]] * 2,
         }
+        version = storage.decode(config)["client_version"]
+        if version == duel_batch.VERSION:
+            _, m["sources"]["reserve"] = duel_team.checked_reserve(
+                folder, duel_batch.reserve_ids(group)
+            )
+        else:
+            check(version == "seertrace.calibration/v1", "unknown calibration version")
         rooms = set()
         first_forced = min(
             (int(p.name.split("-")[1]) for p in folder.glob("replacement-*.json")),
