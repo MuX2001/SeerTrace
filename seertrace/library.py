@@ -205,7 +205,8 @@ def _tables(out, catalog):
     history._table(out, entries, results, by_account=True)
 
 
-def verify(out, data):
+def verified_snapshot(out, data):
+    """Return the catalog and trajectories rebuilt from the same verified inputs."""
     raw = (out / "sources.jsonl").read_bytes()
     retrieve(data / "manifests", digest(raw))
     catalog, index, skipped, report = aggregate([r for _, r in storage.lines(raw)], data)
@@ -225,7 +226,11 @@ def verify(out, data):
                 (out / name).read_bytes() == (Path(temp) / name).read_bytes(),
                 "library table changed",
             )
-    return report
+    return report, catalog, traces
+
+
+def verify(out, data):
+    return verified_snapshot(out, data)[0]
 
 
 def build(workspace, runs):

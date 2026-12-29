@@ -11,6 +11,8 @@ LAB = REFS / "seer-fight-lab-master(1)/seer-fight-lab-master/docs"
 PUBLIC = DATA / "seer-trace/reference"
 SOUL_VERSION = "f8be40e4"
 TYPE_VERSION = "8bc73534"
+PUBLIC_RULES = "b13ba045ad901d071b3bbc27daa0e8050a48a4210483686c507b5dad8fb90f05"
+EFFECTS = "27a6aaf0d1e749622e1f97eeaf27e0f17e9799bbb7a5c213a0e8c3c1517245ae"
 
 
 def supplement():
@@ -73,14 +75,10 @@ class Rules:
         def snapshot(kind, sha):
             return load(DATA / "seer-jax" / kind / f"{sha}.json", sha)
 
-        subset = snapshot(
-            "effects", "27a6aaf0d1e749622e1f97eeaf27e0f17e9799bbb7a5c213a0e8c3c1517245ae"
-        )
+        subset = snapshot("effects", EFFECTS)
         self.configured = subset["pets"]
         self.pets = snapshot("catalog", subset["catalog"])["pets"]
-        self.public = snapshot(
-            "public-rules", "b13ba045ad901d071b3bbc27daa0e8050a48a4210483686c507b5dad8fb90f05"
-        )
+        self.public = snapshot("public-rules", PUBLIC_RULES)
         souls = snapshot(
             "public-rules", "1e5ac2d64eb272862c0b596ba7e2d0001d2d7b64097b20b75d6a9c0f3ac6c10b"
         )

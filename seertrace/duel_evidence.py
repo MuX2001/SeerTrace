@@ -5,6 +5,18 @@ from .duel_batch_review import load
 from .model import SIDES
 from .storage import check
 
+# Name correspondence only. Leave raw status vectors untouched. The client uses
+# AbstractEffectInfo.statusDict, Fight Lab uses simulator/statuses.mjs.
+STATUSES = (
+    (0, "麻痹", 5),
+    (6, "害怕", 7),
+    (7, "疲惫", 6),
+    (20, "失明", 18),
+    (21, "抵抗异常", None),
+    (22, "焚烬", 20),
+    (29, "失神", 15),
+)
+
 
 def phases(raw, owners):
     src = unity.Reader(raw)
