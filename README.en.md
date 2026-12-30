@@ -16,6 +16,8 @@ SeerTrace collects battle replays from your local cache or an authorized account
 
 In two-account trials, compare both players’ inputs with the replay. In [one switch-in experiment](docs/duel-batch.md#梅赫维特换入), the player only requested a switch. The replay showed the incoming creature automatically using its first skill.
 
+Use [SeerJAX](https://github.com/MuX2001/SeerJAX) to simulate 6v6 battles offline on the GPU.
+
 [![SeerTrace architecture showing how account history and the local Unity cache feed an offline replay parser, and how replay events line up with both players’ trial logs](SeerTrace-Architecture.svg)](SeerTrace-Architecture.svg)
 
 ## Quick start

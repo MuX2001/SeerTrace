@@ -16,6 +16,8 @@ SeerTrace 是一款命令行工具，能从本地缓存或授权账号的战绩�
 
 做双账号实验时，可以把双方的操作日志和回放逐回合对照。例如，[换入梅赫维特](docs/duel-batch.md#梅赫维特换入)时，玩家只选了换宠，回放里却能看到梅赫维特自动使出了第一格技能。
 
+[SeerJAX](https://github.com/MuX2001/SeerJAX) 支持在 GPU 上离线模拟 6v6 对战。
+
 [![SeerTrace 架构图，展示回放采集、离线解析和双账号私房对战日志的逐回合比对](SeerTrace-Architecture.svg)](SeerTrace-Architecture.svg)
 
 ## 快速开始
